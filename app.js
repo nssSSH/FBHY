@@ -518,45 +518,7 @@ function keeperEvents() {
     }
   };
 }
-const REPO = location.hostname.endsWith(".github.io")
-  ? location.hostname.split(".")[0] + "/" +
-    (location.pathname.split("/")[1].replace("index.html", "") || location.hostname)
-  : "";
-let BUILD = "";
 
-const buildLink = () => BUILD
-  ? `Build <a href="https://github.com/${REPO}/commit/${BUILD}" target="_blank" rel="noopener noreferrer"><code>${BUILD.slice(0, 7)}</code></a>`
-  : "";
-
-const SCRIPT_URL = document.currentScript?.src ||
-  document.querySelector('script[src*="app.js"]')?.src;
-async function loadBuild() {
-  if (!REPO || !SCRIPT_URL) return;
-  try {
-    // Fingerprint this script. The browser revalidates its cached copy with your site, not the GitHub API.
-    const file = await fetch(SCRIPT_URL, { cache: "no-cache" });
-    if (!file.ok) return;
-    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-    const key = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, "0")).join("");
-
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem("fbhy_build") || "{}"); } catch (e) {}
-
-    if (saved.key === key) {
-      BUILD = saved.sha;
-    } else {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/deployments?environment=github-pages&per_page=1`);
-      if (!r.ok) return;
-      BUILD = (await r.json())[0]?.sha || "";
-      if (BUILD) {
-        try { localStorage.setItem("fbhy_build", JSON.stringify({ key, sha: BUILD })); } catch (e) {}
-      }
-    }
-
-    const el = $("#build");
-    if (el) el.innerHTML = buildLink();
-  } catch (e) {}
-}
 /* ---------- Router & Rendering ---------- */
 const SIDE = () => {
   const L = live();
@@ -596,7 +558,6 @@ function render() {
   app.offsetWidth;
   app.style.animation = "";
   app.innerHTML = html;
-  app.insertAdjacentHTML("beforeend", `<footer id="build" class="note" style="grid-column:1/-1;text-align:center;margin-top:40px">${buildLink()}</footer>`);
 
   const bk = seg[1] === "book" ? BOOKS.find(b => b.id === decodeURIComponent(seg[2] || "")) : 0;
   document.title = (bk ? bk.title + " · " : "") + "FBHY · Freebooks Hell Yeah";
@@ -746,4 +707,3 @@ topBtn.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 theme();
 addEventListener("hashchange", render);
 load().then(render);
-loadBuild();
