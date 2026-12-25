@@ -1,0 +1,11 @@
+on: push
+jobs:
+  build_map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: cicirello/generate-sitemap@v1
+        with:
+          base-url-path: https://nssSSH.github.io/FBHY/
