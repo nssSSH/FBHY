@@ -528,10 +528,10 @@ const buildLink = () => BUILD
   ? `Build <a href="https://github.com/${REPO}/commit/${BUILD}" target="_blank" rel="noopener noreferrer"><code>${BUILD.slice(0, 7)}</code></a>`
   : "";
 
-const SCRIPT_URL = document.currentScript.src;
-
+const SCRIPT_URL = document.currentScript?.src ||
+  document.querySelector('script[src*="app.js"]')?.src;
 async function loadBuild() {
-  if (!REPO) return;
+  if (!REPO || !SCRIPT_URL) return;
   try {
     // Fingerprint this script. The browser revalidates its cached copy with your site, not the GitHub API.
     const file = await fetch(SCRIPT_URL, { cache: "no-cache" });
